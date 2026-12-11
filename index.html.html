@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>retteretan — Inspeksi Mercedes-Benz C200 W204 (2012)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for sleek look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    /* Print styling for clean PDF export */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .print-text-dark {
+        color: #0f172a !important;
+      }
+      .print-text-muted {
+        color: #475569 !important;
+      }
+      .print-bg-light {
+        background-color: #f8fafc !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-28 selection:bg-sky-500 selection:text-white">
+
+  <!-- Top Navigation & Live Summary Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg print-card">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <!-- Custom retteretan ("Tr.") Emblem SVG matching uploaded image -->
+          <div class="w-10 h-10 rounded-xl bg-black border border-slate-700/80 p-1.5 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-full h-full text-white" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top curved crossbar of T -->
+              <path d="M16 43C11 38 11 26 24 20C40 13 68 13 84 16C89 17 93 13 96 11C98 13 96 18 91 21C86 24 81 26 79 34" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Main diagonal stem of T -->
+              <path d="M47 26C38 38 28 57 22 76" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" />
+              <!-- Connected lowercase r stroke -->
+              <path d="M36 60C43 49 52 40 59 38C63 37 65 40 62 45C59 50 53 55 52 60C51 64 55 66 59 69C62 71 61 76 57 78C53 80 48 77 52 72" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Signature dot -->
+              <circle cx="80" cy="73" r="5.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white print-text-dark leading-tight">
+              retteretan
+            </h1>
+            <p class="text-[11px] text-slate-400 print-text-muted">Vehicle Pre-Purchase Inspection</p>
+          </div>
+        </div>
+
+        <!-- Live Score Pill -->
+        <div class="flex items-center gap-2">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Skor Unit</div>
+            <div id="headerScore" class="text-base sm:text-lg font-extrabold text-sky-400 leading-none">0%</div>
+          </div>
+          <div id="headerVerdictBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+            Belum Selesai
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2.5">
+        <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+          <span id="progressText">0 dari 36 item dicek</span>
+          <span id="autoSaveStatus" class="text-emerald-400/90 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Tersimpan otomatis
+          </span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- 1. Identitas Unit Form (Collapsible on Mobile) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-md print-card">
+      <button type="button" id="toggleIdentityBtn" class="w-full px-4 py-3.5 flex items-center justify-between text-left bg-slate-900 hover:bg-slate-800/60 transition">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center text-xs font-bold">1</span>
+          <span class="font-bold text-sm sm:text-base text-white print-text-dark">Identitas Unit, Legalitas & Penawaran</span>
+        </div>
+        <svg id="identityChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180 no-print" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="identityPanel" class="px-4 pb-4 pt-1 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Nomor Polisi</label>
+          <input type="text" data-meta="plate" placeholder="Contoh: B 1234 XYZ"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 uppercase print-bg-light print-text-dark" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Tahun / Varian / Warna</label>
+          <input type="text" data-meta="variant" placeholder="2012 Avantgarde / Obsidian Black"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 print-bg-light print-text-dark" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Nomor Rangka (VIN) / Mesin</label>
+          <input type="text" data-meta="vin" placeholder="WDD204048..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 uppercase print-bg-light print-text-dark" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Masa Berlaku Pajak / Kaleng</label>
+          <input type="text" data-meta="tax" placeholder="Contoh: Hidup s/d Nov 2027 (Kaleng 2029)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 print-bg-light print-text-dark" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Odometer (KM)</label>
+          <input type="text" inputmode="numeric" data-meta="mileage" placeholder="Contoh: 85.000"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 print-bg-light print-text-dark" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Harga Penawaran (Rp)</label>
+          <input type="text" inputmode="numeric" data-meta="askingPrice" placeholder="Contoh: 185.000.000"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 print-bg-light print-text-dark" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Nama Penjual / Showroom & Lokasi</label>
+          <input type="text" data-meta="seller" placeholder="Nama & Kota/Area"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 print-bg-light print-text-dark" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Tanggal Inspeksi</label>
+          <input type="date" data-meta="date"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500 print-bg-light print-text-dark" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Panduan Teknis Cepat (Collapsible Reference Guide) -->
+    <section class="no-print bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-md">
+      <button type="button" id="toggleGuideBtn" class="w-full px-4 py-3 flex items-center justify-between text-left bg-slate-900 hover:bg-slate-800/60 transition">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">!</span>
+          <span class="font-bold text-xs sm:text-sm text-amber-300">Panduan Lapangan & Referensi Estimasi Biaya W204</span>
+        </div>
+        <svg id="guideChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div id="guidePanel" class="hidden px-4 pb-4 pt-2 border-t border-slate-800/80 text-xs text-slate-300 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+            <div class="font-bold text-sky-400 mb-1">Urutan Inspeksi Disarankan</div>
+            <ol class="list-decimal list-inside space-y-1 text-slate-400">
+              <li>Cek Dokumen, VIN & Fisik Bodi/Tulang</li>
+              <li>Cek Ruang Mesin & <strong>Cold Start</strong> (Mesin Dingin)</li>
+              <li>Scan Komputer OBD / Star Diagnosis</li>
+              <li>Test Drive (Transmisi, Turbo, Kaki-kaki)</li>
+              <li>Cek Ulang Kebocoran Kolong & Scan Ulang</li>
+            </ol>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+            <div class="font-bold text-amber-400 mb-1">Patokan Estimasi Perbaikan Umum</div>
+            <ul class="space-y-1 text-slate-400">
+              <li>• Set Timing Chain & Camshaft Adjuster: <strong class="text-slate-200">Rp 12–18 jt</strong></li>
+              <li>• Repair / Ganti Modul ESL Steering Lock: <strong class="text-slate-200">Rp 3,5–6 jt</strong></li>
+              <li>• Servis / Ganti Conductor Plate 7G-Tronic: <strong class="text-slate-200">Rp 6–11 jt</strong></li>
+              <li>• Paking Valve Cover + Oil Cooler + Selang: <strong class="text-slate-200">Rp 3–5,5 jt</strong></li>
+              <li>• Sway Bar Depan + Engine Mounting Set: <strong class="text-slate-200">Rp 4,5–7 jt</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Filter Bar -->
+    <section class="no-print sticky top-[88px] z-20 bg-slate-950/90 backdrop-blur py-1.5 -mx-4 px-4">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="filterBar">
+        <button data-filter="all" class="filter-btn active shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white shadow-sm transition">
+          Semua (<span id="countAll">36</span>)
+        </button>
+        <button data-filter="pending" class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition">
+          Belum Dicek (<span id="countPending">36</span>)
+        </button>
+        <button data-filter="issue" class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition">
+          Perlu Perbaikan (<span id="countIssue">0</span>)
+        </button>
+        <button data-filter="crucial" class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-rose-300 border border-slate-800 hover:border-slate-700 transition">
+          Krusial Saja (<span id="countCrucial">6</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Checklist Categories Container -->
+    <div id="checklistContainer" class="space-y-6"></div>
+
+    <!-- 4. Summary & Negotiation Calculator Panel -->
+    <section id="summarySection" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 print-card">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white print-text-dark">Hasil & Rekomendasi Inspeksi</h2>
+          <p class="text-xs text-slate-400 print-text-muted">Kalkulasi otomatis berdasarkan temuan & tingkat risiko komponen</p>
+        </div>
+        <div id="summaryVerdictPill" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-300 border border-slate-700">
+          Menunggu Inspeksi
+        </div>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-emerald-950/40 border border-emerald-800/50 rounded-xl p-3 print-bg-light">
+          <div id="statSafe" class="text-xl sm:text-2xl font-extrabold text-emerald-400">0</div>
+          <div class="text-[11px] font-medium text-emerald-200/80 print-text-muted">Aman</div>
+        </div>
+        <div class="bg-rose-950/40 border border-rose-800/50 rounded-xl p-3 print-bg-light">
+          <div id="statIssue" class="text-xl sm:text-2xl font-extrabold text-rose-400">0</div>
+          <div class="text-[11px] font-medium text-rose-200/80 print-text-muted">Perlu Perbaikan</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 print-bg-light">
+          <div id="statPending" class="text-xl sm:text-2xl font-extrabold text-slate-300 print-text-dark">36</div>
+          <div class="text-[11px] font-medium text-slate-400">Belum Dicek</div>
+        </div>
+      </div>
+
+      <!-- Verdict Explanation Box -->
+      <div id="verdictBox" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed print-bg-light print-text-dark">
+        Mulai lakukan pengecekan pada item di atas. Prioritaskan item berlabel <span class="text-rose-400 font-bold">KRUSIAL</span> (Cold Start Rantai Keteng, Sudut Camshaft OBD, Transmisi 7G-Tronic, dan ESL).
+      </div>
+
+      <!-- Estimated Repair & Negotiation Summary -->
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5 print-bg-light">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-400">Total Estimasi Perbaikan Temuan</span>
+          <span id="totalRepairCost" class="text-base sm:text-lg font-extrabold text-amber-400">Rp 0</span>
+        </div>
+        <div class="flex items-center justify-between text-xs border-t border-slate-800/80 pt-2">
+          <span class="text-slate-400">Saran Harga Negosiasi (Setelah Potong PR)</span>
+          <span id="negotiatedPrice" class="font-bold text-sky-400">-</span>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          *Disarankan tetap menyiapkan dana cadangan peremajaan awal ± Rp 10–15 juta untuk kuras seluruh oli (mesin & 7G-Tronic), coolant, dan filter.
+        </p>
+      </div>
+
+      <!-- Flagged Items List -->
+      <div id="flaggedListContainer" class="hidden space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400">Daftar Temuan Perlu Perbaikan:</h3>
+        <ul id="flaggedList" class="space-y-1.5 text-xs text-slate-300 print-text-dark"></ul>
+      </div>
+
+      <!-- Utility Actions -->
+      <div class="no-print pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button type="button" id="copyReportBtn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          Salin Laporan (WA)
+        </button>
+        <button type="button" id="printReportBtn" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Cetak / Simpan PDF
+        </button>
+        <button type="button" id="resetAllBtn" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-rose-950/80 hover:text-rose-300 border border-slate-700 active:scale-[0.99] text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset Data
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div id="toastMessage" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-2xl border border-slate-700 flex items-center gap-2">
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No window.confirm used) -->
+  <div id="resetModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-white text-base">Reset Semua Data?</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Seluruh centang, identitas unit, dan catatan estimasi biaya akan dihapus permanen.</p>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="cancelResetBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition">
+          Batal
+        </button>
+        <button type="button" id="confirmResetBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition">
+          Ya, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden textarea for reliable clipboard copy -->
+  <textarea id="clipboardBuffer" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // ==========================================
+    // DATA MODEL: Checklist Lengkap Mercy C200 W204 2012
+    // ==========================================
+    const CHECKLIST_CATEGORIES = [
+      {
+        id: 'cat_docs',
+        code: 'A',
+        title: 'Legalitas Dokumen & Riwayat Servis',
+        subtitle: 'Validasi keaslian surat-surat kendaraan sebelum mengecek fisik',
+        items: [
+          {
+            id: 'doc_stnk_bpkb',
+            title: 'Keaslian BPKB, STNK, Faktur & Form A (Jika CBU)',
+            priority: 'KRUSIAL',
+            desc: 'Periksa fisik BPKB asli (hologram, benang pengaman, cetakan), kesesuaian nama pemilik, serta status pajak tahunan dan kaleng 5 tahunan.'
+          },
+          {
+            id: 'doc_vin_engine',
+            title: 'Kecocokan Nomor Rangka (VIN) & Nomor Mesin Fisik',
+            priority: 'KRUSIAL',
+            desc: 'Cocokkan VIN di bawah karpet jok depan kanan/sudut kaca depan serta nomor blok mesin M271 dengan STNK dan BPKB. Pastikan tidak ada bekas ketokan ulang.'
+          },
+          {
+            id: 'doc_history',
+            title: 'Buku Servis / Bon Perawatan & Kunci Cadangan',
+            priority: 'Tinggi',
+            desc: 'Cek riwayat penggantian oli mesin (maksimal tiap 7.000–10.000 km) dan oli transmisi 7G-Tronic (tiap 40.000–50.000 km). Pastikan kunci serep asli tersedia (2 unit).'
+          }
+        ]
+      },
+      {
+        id: 'cat_engine',
+        code: 'B',
+        title: 'Mesin M271 EVO & Ruang Mesin (Cold Start)',
+        subtitle: 'Wajib dicek saat mesin benar-benar dingin sebelum dipanaskan penjual',
+        items: [
+          {
+            id: 'eng_coldstart',
+            title: 'Suara Rantai Keteng & Camshaft Adjuster (Cold Start)',
+            priority: 'KRUSIAL',
+            desc: 'Starter mesin saat benar-benar dingin: pastikan starter langsung menyala tanpa jeda panjang dan tidak ada suara kasar/gemericik rantai ("kreekkk") selama 2–5 detik awal.'
+          },
+          {
+            id: 'eng_idle_ecu',
+            title: 'Stabilitas Idle Dingin ke Panas & Indikasi ECU Mesin',
+            priority: 'Tinggi',
+            desc: 'Perhatikan jarum RPM saat baru nyala (sekitar 1.100 RPM lalu turun halus ke ±750 RPM). Mesin tidak boleh pincang/brebet saat dingin dan indikator Check Engine wajib mati.'
+          },
+          {
+            id: 'eng_leak_top',
+            title: 'Kebocoran Oli Valve Cover, Camshaft Magnet & Vacuum Pump',
+            priority: 'Tinggi',
+            desc: 'Gunakan senter: periksa sekeliling paking tutup klep, soket sensor camshaft depan (pastikan tidak ada kapilaritas oli masuk ke kabel ECU), dan pompa vakum belakang mesin.'
+          },
+          {
+            id: 'eng_leak_bottom',
+            title: 'Kebocoran Oli Oil Cooler, Carters & Seal Crankshaft',
+            priority: 'Tinggi',
+            desc: 'Intip area rumah filter oli (oil cooler), karter oli bawah, dan sambungan blok mesin-transmisi. Pastikan kering tanpa tetesan oli segar.'
+          },
+          {
+            id: 'eng_hoses',
+            title: 'Selang Hawa (Oil Separator), Pipa Turbo & Intercooler',
+            priority: 'Tinggi',
+            desc: 'Periksa selang karet pernapasan mesin (sering getas akibat panas turbo), selang intake udara, dan sambungan pipa intercooler dari rembesan uap oli.'
+          },
+          {
+            id: 'eng_cooling',
+            title: 'Tabung Reservoir Coolant, Water Pump & Thermostat',
+            priority: 'Standar',
+            desc: 'Air radiator wajib menggunakan coolant bersih tanpa karat atau bercak oli (tanda oil cooler bocor internal). Periksa sekitar puli water pump dari bekas rembesan kerak coolant.'
+          },
+          {
+            id: 'eng_fan_belt',
+            title: 'Kipas Radiator (Extra Fan), Fan Belt & Pulley Tensioner',
+            priority: 'Standar',
+            desc: 'Nyalakan AC maksimal: pastikan extra fan berputar halus tanpa getaran kasar, serta fan belt tidak retak dan puli tensioner tidak berdecit.'
+          }
+        ]
+      },
+      {
+        id: 'cat_obd',
+        code: 'C',
+        title: 'Diagnostik Komputer (OBD / Star Diagnosis)',
+        subtitle: 'Wajib menggunakan scanner Mercedes Xentry/Star atau scanner Eropa',
+        items: [
+          {
+            id: 'obd_camshaft',
+            title: 'Actual Value Sudut Camshaft Intake & Exhaust',
+            priority: 'KRUSIAL',
+            desc: 'Baca nilai aktual posisi camshaft melalui scanner saat mesin menyala untuk mendeteksi keausan gear adjuster meskipun belum memicu lampu Check Engine.'
+          },
+          {
+            id: 'obd_ecu',
+            title: 'Fault Code ECU Mesin (Misfire, Fuel Trim, Boost Pressure)',
+            priority: 'Tinggi',
+            desc: 'Pastikan tidak ada kode error aktif (Current) maupun tersimpan (Stored) yang berulang pada modul ME-SFI (ECU mesin M271).'
+          },
+          {
+            id: 'obd_vgs',
+            title: 'Fault Code VGS / Conductor Plate Transmisi 7G-Tronic',
+            priority: 'Tinggi',
+            desc: 'Cek modul transmisi 722.9 dari error sensor kecepatan turbin (Y3/8n1, Y3/8n2) atau solenoid valve body.'
+          },
+          {
+            id: 'obd_abs_sam',
+            title: 'Modul Front/Rear SAM, ABS/ESP & Airbag (SRS)',
+            priority: 'Standar',
+            desc: 'Pastikan tidak ada error komunikasi pada modul SAM (sering akibat kemasukan air), sensor roda ABS/ESP, serta seluruh sistem airbag aktif normal.'
+          },
+          {
+            id: 'obd_battery',
+            title: 'Tegangan Aki Utama, Alternator & Aki Auxiliary',
+            priority: 'Standar',
+            desc: 'Cek tegangan pengisian alternator (ideal 13,8V–14,4V saat mesin hidup) dan kesehatan aki utama serta aki kecil pendukung fitur ECO Start/Stop.'
+          }
+        ]
+      },
+      {
+        id: 'cat_trans',
+        code: 'D',
+        title: 'Transmisi 7G-Tronic, Kaki-kaki & Test Drive',
+        subtitle: 'Uji jalan di berbagai kecepatan, tanjakan, dan jalan bergelombang',
+        items: [
+          {
+            id: 'tr_shift',
+            title: 'Perpindahan Tuas R-N-D & Perpindahan Gigi 1–7 Halus',
+            priority: 'KRUSIAL',
+            desc: 'Pindahkan tuas dari N ke R dan N ke D saat mesin panas: tidak boleh ada jeda lebih dari 1,5 detik atau hentakan keras (jedug). Akselerasi halus dari gigi 1 ke 7 harus mulus.'
+          },
+          {
+            id: 'tr_paddle',
+            title: 'Mode Sport (S), Economy (E) & Paddle Shift Manual',
+            priority: 'Tinggi',
+            desc: 'Uji seluruh tombol mode berkendara dan oper gigi 1 sampai 7 lewat paddle shift di setir untuk memastikan transmisi tidak tertahan (limp mode).'
+          },
+          {
+            id: 'tr_turbo_kickdown',
+            title: 'Respons Kickdown & Tarikan Boost Turbo 1.8 CGI',
+            priority: 'Tinggi',
+            desc: 'Injak pedal gas dalam saat melaju 40–60 km/jam: transmisi sigap turun gigi dan tenaga turbo mengisi padat tanpa tersendat atau suara siulan bocor.'
+          },
+          {
+            id: 'tr_mounting',
+            title: 'Engine Mounting & Transmission Mounting',
+            priority: 'Standar',
+            desc: 'Saat posisi tuas di D dan rem diinjak (diam), kabin dan setir harus terasa halus minim getaran. Getaran kasar menandakan mounting sudah kempes.'
+          },
+          {
+            id: 'tr_suspension',
+            title: 'Shockbreaker, Lower Arm & Karet Sway Bar Depan',
+            priority: 'Standar',
+            desc: 'Lewati polisi tidur dan jalan keriting: dengarkan bunyi gluduk di kaki depan (pada W204 karet stabilizer menyatu dengan batang sway bar sehingga ganti 1 set).'
+          },
+          {
+            id: 'tr_steering_brake',
+            title: 'Rack Steer, Kemudi Lurus & Sistem Pengereman',
+            priority: 'Standar',
+            desc: 'Belok patah kiri-kanan saat parkir untuk mengecek bunyi rack steer/tie rod. Saat melaju lurus, setir tidak menarik dan rem tidak bergetar.'
+          }
+        ]
+      },
+      {
+        id: 'cat_elec',
+        code: 'E',
+        title: 'Kelistrikan, ESL & Fitur Interior',
+        subtitle: 'Pengecekan modul kunci kemudi dan seluruh tombol kabin',
+        items: [
+          {
+            id: 'el_esl',
+            title: 'Kunci Kontak & Motor ESL (Electronic Steering Lock)',
+            priority: 'KRUSIAL',
+            desc: 'Masukkan dan cabut kunci berulang kali: pastikan pengunci setir terbuka cepat dengan suara motor tegas ("zrrt"), tidak lemah/tersendat (penyakit khas W204).'
+          },
+          {
+            id: 'el_headlamp',
+            title: 'Lampu Utama Bi-Xenon / ILS, Cornering & DRL LED',
+            priority: 'Tinggi',
+            desc: 'Tes lampu dekat, lampu jauh, lampu belok otomatis, DRL LED di bumper bawah, lampu sein spion, dan lampu rem belakang tanpa pesan error di speedometer.'
+          },
+          {
+            id: 'el_ac',
+            title: 'Kompresor AC, Dual-Zone Climate & Blower Kabin',
+            priority: 'Tinggi',
+            desc: 'Nyalakan AC suhu terendah: kompresor cepat dingin dalam hitungan detik, hembusan kisi AC kiri-kanan seimbang, dan tidak ada bau apek dari evaporator.'
+          },
+          {
+            id: 'el_sticky',
+            title: 'Kondisi Tombol AC, Power Window & Setir (Sticky Panel)',
+            priority: 'Standar',
+            desc: 'Periksa lapisan karet tombol AC, tombol setir, dan saklar power window dari kelupas/lengket. Pastikan keempat kaca jendela naik-turun otomatis dengan lancar.'
+          },
+          {
+            id: 'el_seat_mirror',
+            title: 'Jok Elektrik, Retract Spion, Wiper & Sensor Hujan',
+            priority: 'Standar',
+            desc: 'Uji seluruh arah pengaturan jok elektrik (maju-mundur, sandaran, headrest), pelipatan spion elektrik, serta kecepatan wiper dan semprotan air washer.'
+          },
+          {
+            id: 'el_audio_trim',
+            title: 'Head Unit COMAND/Audio, Parktronic & Trim Kabin',
+            priority: 'Standar',
+            desc: 'Tes Bluetooth, radio, layar MID speedometer (tidak dead pixel), sensor parkir depan-belakang, serta kondisi kulit jok dan plafon kabin.'
+          }
+        ]
+      },
+      {
+        id: 'cat_body',
+        code: 'F',
+        title: 'Eksterior, Struktur Tulang & Indikasi Banjir',
+        subtitle: 'Validasi keutuhan sasis, bodi, dan bebas riwayat musibah',
+        items: [
+          {
+            id: 'bd_apron',
+            title: 'Tulang Depan (Apron), Radiator Support & Bullhead',
+            priority: 'Tinggi',
+            desc: 'Periksa simetri tulang depan, titik las pabrikan (spot weld), dan baut-baut fender/kap mesin. Pastikan tidak ada bekas ketokan atau las ulang akibat tabrakan depan.'
+          },
+          {
+            id: 'bd_pillars',
+            title: 'Pilar A/B/C, Bagasi Belakang & Sealant Pintu',
+            priority: 'Tinggi',
+            desc: 'Tarik karet pintu untuk mengecek titik las pilar utuh. Cek lekukan tempat ban serep di bagasi belakang bebas penyok/lipatan bekas tabrakan belakang.'
+          },
+          {
+            id: 'bd_flood',
+            title: 'Deteksi Bekas Banjir (Rel Jok, Sabuk Pengaman & Karpet)',
+            priority: 'Tinggi',
+            desc: 'Intip rel besi di bawah jok depan, baut kolom setir, dan tarik sabuk pengaman hingga habis untuk memastikan tidak ada karat, endapan lumpur, atau bau lembab.'
+          },
+          {
+            id: 'bd_paint_glass',
+            title: 'Kualitas Cat, Nat Bodi & Kode Kaca Ori Mercedes',
+            priority: 'Standar',
+            desc: 'Periksa kerapatan celah (nat) antar panel pintu dan kap mesin, serta pastikan logo/kode tahun pada seluruh kaca mobil masih seragam.'
+          },
+          {
+            id: 'bd_tires_tools',
+            title: 'Kondisi Ban, Velg, Ban Serep & Dongkrak Bagasi',
+            priority: 'Standar',
+            desc: 'Cek ketebalan alur dan tahun produksi ke-4 ban, bibir velg dari peyang/retak, serta kelengkapan ban serep, dongkrak, kunci roda, dan segitiga pengaman.'
+          }
+        ]
+      },
+      {
+        id: 'cat_final',
+        code: 'G',
+        title: 'Pengecekan Ulang Pasca Test Drive',
+        subtitle: 'Verifikasi final setelah mesin mencapai suhu kerja optimal',
+        items: [
+          {
+            id: 'fn_hot_start',
+            title: 'Hot Start & Suara Mesin Setelah Panas',
+            priority: 'Standar',
+            desc: 'Matikan mesin setelah test drive lalu nyalakan kembali: mesin harus menyala instan tanpa gejala berat atau brebet.'
+          },
+          {
+            id: 'fn_underbody_after',
+            title: 'Cek Tetesan Oli & Coolant di Kolong Setelah Jalan',
+            priority: 'Tinggi',
+            desc: 'Diamkan mobil 3–5 menit di tempat rata setelah test drive, lalu intip kolong mesin dan transmisi untuk memastikan tidak ada tetesan oli baru akibat tekanan panas.'
+          },
+          {
+            id: 'fn_rescan',
+            title: 'Scan Ulang OBD Setelah Test Drive (Pending Codes)',
+            priority: 'Tinggi',
+            desc: 'Lakukan pembacaan scanner sekali lagi setelah test drive untuk memastikan tidak ada kode error baru yang muncul setelah error lama sempat dihapus penjual.'
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'mercy_w204_2012_inspection_v2';
+
+    // Default State
+    let appState = {
+      meta: {
+        plate: '',
+        variant: '',
+        vin: '',
+        tax: '',
+        mileage: '',
+        askingPrice: '',
+        seller: '',
+        date: new Date().toISOString().split('T')[0]
+      },
+      items: {}, // { itemId: { status: 'pending'|'safe'|'issue', note: '', cost: '' } }
+      filter: 'all',
+      identityOpen: true
+    };
+
+    // Flatten items helper
+    const ALL_ITEMS = CHECKLIST_CATEGORIES.flatMap(cat =>
+      cat.items.map(item => ({ ...item, categoryCode: cat.code, categoryTitle: cat.title }))
+    );
+
+    // ==========================================
+    // STORAGE & FORMATTING HELPERS
+    // ==========================================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            meta: { ...appState.meta, ...(parsed.meta || {}) },
+            items: parsed.items || {}
+          };
+        }
+      } catch (e) {
+        console.error('Gagal memuat data tersimpan:', e);
+      }
+      // Ensure every item has an entry
+      ALL_ITEMS.forEach(item => {
+        if (!appState.items[item.id]) {
+          appState.items[item.id] = { status: 'pending', note: '', cost: '' };
+        }
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const statusEl = document.getElementById('autoSaveStatus');
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Tersimpan`;
+        }
+      } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+      }
+    }
+
+    function parseRupiah(str) {
+      if (!str) return 0;
+      const digits = String(str).replace(/[^\d]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatRupiah(num) {
+      if (!num || isNaN(num)) return 'Rp 0';
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function formatNumberInput(value) {
+      const digits = String(value).replace(/[^\d]/g, '');
+      if (!digits) return '';
+      return parseInt(digits, 10).toLocaleString('id-ID');
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      const icon = type === 'success'
+        ? `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`
+        : `<svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+
+      toastMsg.innerHTML = `${icon}<span>${message}</span>`;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    // ==========================================
+    // RENDERING CHECKLIST
+    // ==========================================
+    function getPriorityBadge(priority) {
+      if (priority === 'KRUSIAL') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/40">KRUSIAL</span>`;
+      }
+      if (priority === 'Tinggi') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/30">TINGGI</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold tracking-wide bg-slate-800 text-slate-400 border border-slate-700">STANDAR</span>`;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+
+      let visibleItemsTotal = 0;
+
+      CHECKLIST_CATEGORIES.forEach(cat => {
+        const filteredItems = cat.items.filter(item => {
+          const state = appState.items[item.id] || { status: 'pending' };
+          if (appState.filter === 'pending') return state.status === 'pending';
+          if (appState.filter === 'issue') return state.status === 'issue';
+          if (appState.filter === 'crucial') return item.priority === 'KRUSIAL';
+          return true;
+        });
+
+        if (filteredItems.length === 0) return;
+        visibleItemsTotal += filteredItems.length;
+
+        const section = document.createElement('section');
+        section.className = 'space-y-3';
+
+        section.innerHTML = `
+          <div class="flex items-start gap-2.5 px-1">
+            <div class="w-7 h-7 rounded-xl bg-slate-800 border border-slate-700 text-sky-400 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+              ${cat.code}
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white print-text-dark">${cat.title}</h2>
+              <p class="text-xs text-slate-400 print-text-muted">${cat.subtitle}</p>
+            </div>
+          </div>
+          <div class="space-y-3" id="cat_list_${cat.id}"></div>
+        `;
+
+        const listEl = section.querySelector(`#cat_list_${cat.id}`);
+
+        filteredItems.forEach(item => {
+          const itemState = appState.items[item.id] || { status: 'pending', note: '', cost: '' };
+          const isSafe = itemState.status === 'safe';
+          const isIssue = itemState.status === 'issue';
+          const isPending = itemState.status === 'pending';
+
+          let cardBorder = 'border-slate-800';
+          if (isSafe) cardBorder = 'border-emerald-700/60';
+          if (isIssue) cardBorder = 'border-rose-600/80';
+
+          const card = document.createElement('div');
+          card.className = `bg-slate-900 border ${cardBorder} rounded-2xl p-3.5 sm:p-4 shadow-sm transition-colors print-card`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${getPriorityBadge(item.priority)}
+                  <h3 class="text-sm font-bold text-white print-text-dark leading-snug">${item.title}</h3>
+                </div>
+                <p class="text-xs text-slate-400 print-text-muted leading-relaxed">${item.desc}</p>
+              </div>
+            </div>
+
+            <!-- Touch-Friendly Action Buttons -->
+            <div class="no-print grid grid-cols-3 gap-2 mt-3.5">
+              <button type="button" data-action="set-status" data-id="${item.id}" data-status="safe"
+                class="py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition active:scale-[0.98] ${
+                  isSafe
+                    ? 'bg-emerald-600 border-emerald-500 text-white shadow-md shadow-emerald-950'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-emerald-700/60 hover:text-emerald-300'
+                }">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Aman</span>
+              </button>
+
+              <button type="button" data-action="set-status" data-id="${item.id}" data-status="issue"
+                class="py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition active:scale-[0.98] ${
+                  isIssue
+                    ? 'bg-rose-600 border-rose-500 text-white shadow-md shadow-rose-950'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-rose-700/60 hover:text-rose-300'
+                }">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>Perlu Cek</span>
+              </button>
+
+              <button type="button" data-action="set-status" data-id="${item.id}" data-status="pending"
+                class="py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border transition active:scale-[0.98] ${
+                  isPending
+                    ? 'bg-slate-800 border-slate-600 text-slate-200'
+                    : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+                }">
+                <span>Belum</span>
+              </button>
+            </div>
+
+            <!-- Print-only status indicator -->
+            <div class="hidden print:block mt-2 text-xs font-bold">
+              Status: ${isSafe ? '[✓] AMAN' : isIssue ? '[!] PERLU PERBAIKAN' : '[ ] BELUM DICEK'}
+            </div>
+
+            <!-- Inline Note & Cost Estimation Input -->
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2 ${isIssue || itemState.note || itemState.cost ? '' : 'opacity-80 focus-within:opacity-100'}">
+              <div class="sm:col-span-8">
+                <input type="text" data-action="update-note" data-id="${item.id}"
+                  value="${escapeHtml(itemState.note)}"
+                  placeholder="${isIssue ? 'Tulis detail kerusakan / temuan...' : 'Catatan opsional (misal: kondisi kering/normal)...'}"
+                  class="w-full bg-slate-950 border ${isIssue ? 'border-rose-800/70' : 'border-slate-800'} rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-sky-500 print-bg-light print-text-dark" />
+              </div>
+              <div class="sm:col-span-4 relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500">Rp</span>
+                <input type="text" inputmode="numeric" data-action="update-cost" data-id="${item.id}"
+                  value="${escapeHtml(itemState.cost)}"
+                  placeholder="Est. Biaya"
+                  class="w-full bg-slate-950 border ${isIssue ? 'border-rose-800/70' : 'border-slate-800'} rounded-xl pl-8 pr-3 py-2 text-xs text-amber-300 placeholder-slate-600 focus:outline-none focus:border-amber-500 print-bg-light print-text-dark" />
+              </div>
+            </div>
+          `;
+
+          listEl.appendChild(card);
+        });
+
+        container.appendChild(section);
+      });
+
+      if (visibleItemsTotal === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-300">Tidak ada item pada filter ini</p>
+            <p class="text-xs text-slate-500">Pilih filter "Semua" untuk melihat kembali seluruh daftar pengecekan.</p>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // CALCULATIONS & SUMMARY UPDATES
+    // ==========================================
+    function updateCalculations() {
+      let safeCount = 0;
+      let issueCount = 0;
+      let pendingCount = 0;
+      let crucialCount = 0;
+      let crucialIssues = [];
+      let allIssues = [];
+      let totalRepairCost = 0;
+
+      // Weighted score calculation
+      let totalWeight = 0;
+      let earnedWeight = 0;
+
+      ALL_ITEMS.forEach(item => {
+        const st = appState.items[item.id] || { status: 'pending', note: '', cost: '' };
+        const weight = item.priority === 'KRUSIAL' ? 3 : item.priority === 'Tinggi' ? 2 : 1;
+
+        if (item.priority === 'KRUSIAL') crucialCount++;
+
+        if (st.status === 'safe') {
+          safeCount++;
+          totalWeight += weight;
+          earnedWeight += weight;
+        } else if (st.status === 'issue') {
+          issueCount++;
+          totalWeight += weight;
+          if (item.priority === 'KRUSIAL') crucialIssues.push(item);
+          allIssues.push({ ...item, note: st.note, cost: parseRupiah(st.cost) });
+        } else {
+          pendingCount++;
+        }
+
+        // Sum cost if entered
+        const costVal = parseRupiah(st.cost);
+        if (costVal > 0) {
+          totalRepairCost += costVal;
+        }
+      });
+
+      const totalItems = ALL_ITEMS.length;
+      const checkedItems = safeCount + issueCount;
+      const progressPct = Math.round((checkedItems / totalItems) * 100);
+      const healthScore = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+
+      // Update Filter Counts
+      document.getElementById('countAll').textContent = totalItems;
+      document.getElementById('countPending').textContent = pendingCount;
+      document.getElementById('countIssue').textContent = issueCount;
+      document.getElementById('countCrucial').textContent = crucialCount;
+
+      // Update Progress Bar & Header Score
+      document.getElementById('progressText').textContent = `${checkedItems} dari ${totalItems} item dicek (${progressPct}%)`;
+      document.getElementById('progressBar').style.width = `${progressPct}%`;
+      document.getElementById('headerScore').textContent = checkedItems > 0 ? `${healthScore}%` : '0%';
+
+      // Update Summary Stats
+      document.getElementById('statSafe').textContent = safeCount;
+      document.getElementById('statIssue').textContent = issueCount;
+      document.getElementById('statPending').textContent = pendingCount;
+
+      // Determine Verdict
+      const headerBadge = document.getElementById('headerVerdictBadge');
+      const summaryPill = document.getElementById('summaryVerdictPill');
+      const verdictBox = document.getElementById('verdictBox');
+
+      let verdictTitle = 'Belum Selesai';
+      let badgeClasses = 'bg-slate-800 text-slate-300 border-slate-700';
+      let explanation = 'Lanjutkan pengecekan item di atas. Pastikan mengecek suara rantai keteng saat mesin dingin (cold start) dan scan OBD.';
+
+      if (checkedItems > 0) {
+        if (crucialIssues.length > 0) {
+          verdictTitle = 'Waspada / PR Berat';
+          badgeClasses = 'bg-rose-500/20 text-rose-300 border-rose-500/50';
+          const names = crucialIssues.map(i => i.title).join(', ');
+          explanation = `<strong class="text-rose-400">PERHATIAN KRUSIAL:</strong> Ditemukan indikasi masalah pada komponen vital (<em>${names}</em>). Perbaikan komponen ini memakan biaya besar (bisa belasan juta). Wajib bawa ke bengkel spesialis Mercedes untuk estimasi pasti atau cari unit lain jika penjual tidak mau menurunkan harga secara signifikan.`;
+        } else if (issueCount === 0 && pendingCount === 0) {
+          verdictTitle = 'Sangat Layak Dibeli';
+          badgeClasses = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50';
+          explanation = `<strong class="text-emerald-400">KONDISI PRIMA:</strong> Seluruh item pengecekan dinyatakan aman tanpa temuan kerusakan krusial maupun minor. Unit sangat layak dipinang. Tetap siapkan anggaran peremajaan cairan (oli mesin & 7G-Tronic) pasca pembelian.`;
+        } else if (issueCount === 0 && pendingCount > 0) {
+          verdictTitle = 'Sejauh Ini Aman';
+          badgeClasses = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+          explanation = `Dari ${checkedItems} item yang sudah dicek, semuanya dalam kondisi <strong>Aman</strong>. Selesaikan sisa ${pendingCount} item (terutama item berlabel KRUSIAL) sebelum mengambil keputusan final.`;
+        } else if (healthScore >= 75) {
+          verdictTitle = 'Layak + Negosiasi';
+          badgeClasses = 'bg-amber-500/20 text-amber-300 border-amber-500/50';
+          explanation = `<strong class="text-amber-300">LAYAK DENGAN CATATAN:</strong> Komponen krusial aman, namun terdapat ${issueCount} temuan minor/perawatan. Gunakan total estimasi biaya perbaikan di bawah sebagai dasar negosiasi pengurangan harga dengan penjual.`;
+        } else {
+          verdictTitle = 'Banyak PR / Nego Keras';
+          badgeClasses = 'bg-orange-500/20 text-orange-300 border-orange-500/50';
+          explanation = `<strong class="text-orange-400">BANYAK PERBAIKAN:</strong> Terdapat ${issueCount} item yang memerlukan perbaikan. Pastikan total potongan harga sebanding dengan biaya dan waktu perbaikan di bengkel.`;
+        }
+      }
+
+      headerBadge.textContent = verdictTitle;
+      headerBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold border ${badgeClasses}`;
+
+      summaryPill.textContent = verdictTitle;
+      summaryPill.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold border ${badgeClasses}`;
+
+      verdictBox.innerHTML = explanation;
+
+      // Update Cost & Negotiation Calculation
+      document.getElementById('totalRepairCost').textContent = formatRupiah(totalRepairCost);
+
+      const askingPrice = parseRupiah(appState.meta.askingPrice);
+      const negotiatedEl = document.getElementById('negotiatedPrice');
+      if (askingPrice > 0) {
+        const targetPrice = Math.max(0, askingPrice - totalRepairCost);
+        negotiatedEl.textContent = formatRupiah(targetPrice);
+      } else {
+        negotiatedEl.textContent = totalRepairCost > 0 ? `Harga Jual - ${formatRupiah(totalRepairCost)}` : 'Isi Harga Penawaran di atas';
+      }
+
+      // Render Flagged Items List
+      const flaggedContainer = document.getElementById('flaggedListContainer');
+      const flaggedList = document.getElementById('flaggedList');
+      if (allIssues.length > 0) {
+        flaggedContainer.classList.remove('hidden');
+        flaggedList.innerHTML = allIssues.map(issue => `
+          <li class="p-2.5 rounded-xl bg-slate-950 border border-rose-900/50 flex items-start justify-between gap-2 print-bg-light">
+            <div>
+              <span class="font-bold text-rose-300 print-text-dark">[${issue.priority}] ${issue.title}</span>
+              ${issue.note ? `<p class="text-slate-400 mt-0.5">Catatan: ${escapeHtml(issue.note)}</p>` : ''}
+            </div>
+            ${issue.cost > 0 ? `<span class="font-bold text-amber-400 shrink-0">${formatRupiah(issue.cost)}</span>` : ''}
+          </li>
+        `).join('');
+      } else {
+        flaggedContainer.classList.add('hidden');
+        flaggedList.innerHTML = '';
+      }
+    }
+
+    // ==========================================
+    // REPORT EXPORT (WHATSAPP / CLIPBOARD)
+    // ==========================================
+    function generateTextReport() {
+      const m = appState.meta;
+      let safeCount = 0, issueCount = 0, pendingCount = 0, totalCost = 0;
+      const issues = [];
+
+      ALL_ITEMS.forEach(item => {
+        const st = appState.items[item.id] || { status: 'pending', note: '', cost: '' };
+        if (st.status === 'safe') safeCount++;
+        else if (st.status === 'issue') {
+          issueCount++;
+          const c = parseRupiah(st.cost);
+          totalCost += c;
+          issues.push(`- [${item.priority}] ${item.title}${st.note ? ` (${st.note})` : ''}${c > 0 ? ` -> Est: ${formatRupiah(c)}` : ''}`);
+        } else {
+          pendingCount++;
+        }
+      });
+
+      const verdict = document.getElementById('summaryVerdictPill').textContent;
+      const score = document.getElementById('headerScore').textContent;
+      const asking = parseRupiah(m.askingPrice);
+      lines = [
+        `*LAPORAN INSPEKSI MERCEDES-BENZ C200 W204 (2012)*`,
+        `Tanggal: ${m.date || '-'}`,
+        `No. Polisi: ${m.plate ? m.plate.toUpperCase() : '-'}`,
+        `Varian/Warna: ${m.variant || '-'}`,
+        `No. Rangka/VIN: ${m.vin ? m.vin.toUpperCase() : '-'}`,
+        `Status Pajak: ${m.tax || '-'}`,
+        `Odometer: ${m.mileage ? m.mileage + ' KM' : '-'}`,
+        `Penjual/Lokasi: ${m.seller || '-'}`,
+        `Harga Penawaran: ${asking > 0 ? formatRupiah(asking) : '-'}`,
+        ``,
+        `*RINGKASAN HASIL:*`,
+        `• Status: *${verdict}* (Skor: ${score})`,
+        `• Aman: ${safeCount} | Perlu Perbaikan: ${issueCount} | Belum Dicek: ${pendingCount}`,
+        `• Total Estimasi Perbaikan: *${formatRupiah(totalCost)}*`,
+        `• Saran Harga Negosiasi: *${nego}*`
+      ];
+
+      if (issues.length > 0) {
+        lines.push(``, `*TEMUAN PERLU PERBAIKAN:*`, ...issues);
+      }
+
+      return lines.join('\n');
+    }
+
+    function copyReportToClipboard() {
+      const text = generateTextReport();
+      const buffer = document.getElementById('clipboardBuffer');
+      buffer.value = text;
+      buffer.classList.remove('sr-only');
+      buffer.select();
+      buffer.setSelectionRange(0, 99999);
+
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast('Laporan disalin! Siap ditempel ke WhatsApp.', 'success');
+        } else {
+          showToast('Gagal menyalin otomatis, silakan coba cetak PDF.');
+        }
+      } catch (err) {
+        showToast('Gagal menyalin laporan.');
+      }
+      buffer.classList.add('sr-only');
+      window.getSelection().removeAllRanges();
+    }
+
+    // ==========================================
+    // EVENT LISTENERS & INITIALIZATION
+    // ==========================================
+    function bindEvents() {
+      // Identity Accordion Toggle
+      const toggleBtn = document.getElementById('toggleIdentityBtn');
+      const panel = document.getElementById('identityPanel');
+      const chevron = document.getElementById('identityChevron');
+
+      toggleBtn.addEventListener('click', () => {
+        appState.identityOpen = !appState.identityOpen;
+        panel.classList.toggle('hidden', !appState.identityOpen);
+        chevron.classList.toggle('rotate-180', appState.identityOpen);
+        saveState();
+      });
+
+      // Technical Guide Accordion Toggle
+      const toggleGuideBtn = document.getElementById('toggleGuideBtn');
+      const guidePanel = document.getElementById('guidePanel');
+      const guideChevron = document.getElementById('guideChevron');
+
+      toggleGuideBtn.addEventListener('click', () => {
+        const isHidden = guidePanel.classList.toggle('hidden');
+        guideChevron.classList.toggle('rotate-180', !isHidden);
+      });
+
+      // Populate & Bind Meta Inputs
+      document.querySelectorAll('[data-meta]').forEach(input => {
+        const key = input.getAttribute('data-meta');
+        input.value = appState.meta[key] || '';
+
+        input.addEventListener('input', (e) => {
+          let val = e.target.value;
+          if (key === 'mileage' || key === 'askingPrice') {
+            val = formatNumberInput(val);
+            e.target.value = val;
+          }
+          appState.meta[key] = val;
+          saveState();
+          updateCalculations();
+        });
+      });
+
+      // Filter Buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.filter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            const isSelected = b === btn;
+            b.className = isSelected
+              ? 'filter-btn active shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white shadow-sm transition'
+              : `filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 ${b.getAttribute('data-filter') === 'crucial' ? 'text-rose-300' : 'text-slate-300'} border border-slate-800 hover:border-slate-700 transition`;
+          });
+          renderChecklist();
+        });
+      });
+
+      // Delegated Checklist Interactions
+      const container = document.getElementById('checklistContainer');
+
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="set-status"]');
+        if (!btn) return;
+
+        const id = btn.getAttribute('data-id');
+        const status = btn.getAttribute('data-status');
+        appState.items[id].status = status;
+
+        saveState();
+        renderChecklist();
+        updateCalculations();
+      });
+
+      container.addEventListener('input', (e) => {
+        const target = e.target;
+        const action = target.getAttribute('data-action');
+        const id = target.getAttribute('data-id');
+        if (!action || !id) return;
+
+        if (action === 'update-note') {
+          appState.items[id].note = target.value;
+          saveState();
+          updateCalculations();
+        } else if (action === 'update-cost') {
+          const formatted = formatNumberInput(target.value);
+          target.value = formatted;
+          appState.items[id].cost = formatted;
+          saveState();
+          updateCalculations();
+        }
+      });
+
+      // Utility Buttons
+      document.getElementById('copyReportBtn').addEventListener('click', copyReportToClipboard);
+      document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+
+      // Custom Reset Modal Handlers
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = {
+          meta: {
+            plate: '',
+            variant: '',
+            vin: '',
+            tax: '',
+            mileage: '',
+            askingPrice: '',
+            seller: '',
+            date: new Date().toISOString().split('T')[0]
+          },
+          items: {},
+          filter: 'all',
+          identityOpen: true
+        };
+        ALL_ITEMS.forEach(item => {
+          appState.items[item.id] = { status: 'pending', note: '', cost: '' };
+        });
+
+        // Reset meta inputs UI
+        document.querySelectorAll('[data-meta]').forEach(input => {
+          const key = input.getAttribute('data-meta');
+          input.value = appState.meta[key] || '';
+        });
+
+        // Reset filter UI
+        document.querySelector('[data-filter="all"]').click();
+        updateCalculations();
+
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        showToast('Seluruh data checklist berhasil direset.', 'success');
+      });
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      if (!appState.identityOpen) {
+        document.getElementById('identityPanel').classList.add('hidden');
+        document.getElementById('identityChevron').classList.remove('rotate-180');
+      }
+      bindEvents();
+      renderChecklist();
+      updateCalculations();
+    });
+  </script>
+</body>
+</html>
